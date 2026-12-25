@@ -1,3 +1,8 @@
+## 1.3.24 (WIP)
+
+* Don't keep the entire `Conduit` of a page in memory when no websocket connection is made for its scene
+* Remove expired sessions every minute, instead of only when they are being requested again
+
 ## 1.3.23 (2024-04-13)
 
 * Take the system-load into account when deciding to resume postponed/queued requests
