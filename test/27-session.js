@@ -58,6 +58,30 @@ describe('ClientSession', function() {
 	});
 });
 
+describe('Alchemy', function() {
+	describe('#removeExpiredCacheEntries()', function() {
+		it('should remove expired entries nobody asks for again', async function() {
+
+			let short = alchemy.getCache('sweep_test_short', {max_age: 5}),
+			    long = alchemy.getCache('sweep_test_long', {max_age: 60000}),
+			    removed = [];
+
+			short.on('removed', value => removed.push(value));
+			long.on('removed', value => removed.push(value));
+
+			short.set('a', 'expires');
+			long.set('a', 'stays');
+
+			await new Promise(resolve => setTimeout(resolve, 20));
+			assert.deepStrictEqual(removed, []);
+
+			alchemy.removeExpiredCacheEntries();
+			assert.deepStrictEqual(removed, ['expires']);
+			assert.strictEqual(long.get('a'), 'stays');
+		});
+	});
+});
+
 function requestWithoutCookies(path) {
 	return new Promise((resolve, reject) => {
 		http.get({host: '127.0.0.1', port: alchemy.settings.port, path, agent: false}, response => {
