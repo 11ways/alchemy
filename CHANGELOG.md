@@ -1,7 +1,8 @@
 ## 1.3.24 (WIP)
 
 * Don't keep the entire `Conduit` of a page in memory when no websocket connection is made for its scene
-* Remove expired sessions every minute, instead of only when they are being requested again
+* Remove expired sessions and other expired cache entries every minute, instead of only when they are being requested again
+* Let the `Publishable` behaviour compare with the start of the current minute, so the query's cached result can be used again
 
 ## 1.3.23 (2024-04-13)
 

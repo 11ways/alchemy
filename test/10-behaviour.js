@@ -323,6 +323,30 @@ describe('PublishableBehaviour', function() {
 
 			assert.strictEqual(records.length, 1);
 		});
+
+		it('should make the same query for everyone during a minute', async function() {
+			let model = Model.get('PublishablePost'),
+			    [behaviour] = Object.values(model.behaviours),
+			    getMinute = () => Math.floor(Date.now() / 60000),
+			    checksums,
+			    minute;
+
+			// Start again when the minute happened to end in between
+			do {
+				checksums = new Set();
+				minute = getMinute();
+
+				for (let i = 0; i < 3; i++) {
+					let criteria = model.find();
+					criteria.setOption('publish_date', true);
+					behaviour.beforeFind(criteria);
+					checksums.add(alchemy.checksum(criteria));
+					await new Promise(resolve => setTimeout(resolve, 5));
+				}
+			} while (getMinute() !== minute);
+
+			assert.strictEqual(checksums.size, 1, 'Each query has its own key, so its cached result is never used again');
+		});
 	});
 });
 
